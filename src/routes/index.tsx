@@ -14,7 +14,7 @@ const actions = [
   { to: "/tracking", icon: Search, title: "តាមដាន", text: "មើលស្ថានភាពសំណើ" },
   { to: "/request", icon: FilePlus, title: "ស្នើសុំប័ណ្ណថ្មី", text: "ប្រើព័ត៌មានដែលមានស្រាប់" },
   {
-    to: "/emergency-pass",
+    to: "/emergency-request",
     icon: CreditCard,
     title: "ប័ណ្ណបណ្តោះអាសន្ន",
     text: "មើលគំរូប័ណ្ណសម្រាប់តម្រូវការបន្ទាន់",
@@ -25,7 +25,7 @@ function Index() {
   return (
     <>
       <header className="bg-hero text-primary-foreground">
-        <div className="mx-auto w-full max-w-2xl px-4 pt-5 pb-10">
+        <div className="px-4 pt-5 pb-10">
           <div className="flex items-center gap-2.5">
             <Logo />
             <span className="text-base font-bold">LostID Link</span>
@@ -44,8 +44,8 @@ function Index() {
         </div>
       </header>
 
-      <div className="mx-auto w-full max-w-2xl px-4 pt-5">
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="px-4 pt-5">
+        <ul className="grid grid-cols-2 gap-3">
           {actions.map((action, index) => (
             <li key={action.to}>
               <Link

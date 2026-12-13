@@ -22,6 +22,7 @@ export type AppState = {
   requestSubmittedAt: string | null;
   stage: TrackingStage;
   pickupCode: string | null;
+  emergencyRequestedAt: string | null;
 };
 
 export const EMPTY_STATE: AppState = {
@@ -29,6 +30,7 @@ export const EMPTY_STATE: AppState = {
   requestSubmittedAt: null,
   stage: 1,
   pickupCode: null,
+  emergencyRequestedAt: null,
 };
 
 const KHMER_ZERO = 0x17e0;
@@ -83,8 +85,19 @@ export function validatePhoneStep(v: { phone: string; otp: string }) {
 }
 
 /** A new report starts tracking over from the first stage. */
-export function withReport(report: Report): AppState {
-  return { ...EMPTY_STATE, report };
+export function withReport(report: Report, prev: AppState = EMPTY_STATE): AppState {
+  return { ...EMPTY_STATE, report, emergencyRequestedAt: prev.emergencyRequestedAt };
+}
+
+/** Demo: an emergency pass request is approved as soon as it is made. */
+export function withEmergencyRequest(state: AppState, now: string): AppState {
+  if (state.emergencyRequestedAt) return state;
+  return { ...state, emergencyRequestedAt: now };
+}
+
+/** The emergency pass is shown only after it was requested. */
+export function hasEmergencyPass(state: AppState): boolean {
+  return state.emergencyRequestedAt !== null;
 }
 
 /** A new-ID request needs a submitted report, whose details it reuses. */

@@ -36,3 +36,5 @@ use the editor.
 - The contact form saves through the server function in `src/lib/contact.functions.ts` (table `contact_messages`) and then emails the project owner with `notifyOwner`. Why: messages must reach a person.
 - Every page's head comes from `pageHead()` in `src/lib/seo.ts`, giving titles of the form "LostID Link – <page>". Why: one title pattern.
 - All interface copy is Khmer; colours come from the tokens in `src/styles.css` (`primary` navy, `teal`, `bg-hero`). Why: matches the reference site.
+- The phone-width column is set once in `src/routes/__root.tsx` and `BottomNav`; pages add no wider breakpoints. Why: the owner wants a phone-only app.
+- The emergency pass (`/emergency-pass`) is reached through `/emergency-request`; the pass page redirects there until the on-device request exists. Why: the pass must be requested first.

@@ -132,8 +132,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className="min-h-screen bg-background">
-        <main className="pb-24">
+      {/* Phone-only layout: one phone-width column on every screen size. */}
+      <div className="min-h-screen bg-secondary">
+        <main className="mx-auto min-h-screen w-full max-w-md bg-background pb-24 shadow-card">
           <Outlet />
         </main>
         <BottomNav />

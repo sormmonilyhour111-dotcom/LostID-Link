@@ -6,6 +6,8 @@ import {
   MSG_OTP,
   MSG_REQUIRED,
   advanceStage,
+  hasEmergencyPass,
+  withEmergencyRequest,
   validateLoss,
   validatePersonal,
   validatePhoneStep,
@@ -75,6 +77,15 @@ describe("request and tracking", () => {
 
   it("starts tracking over when a new report is submitted", () => {
     expect(withReport(report)).toEqual({ ...EMPTY_STATE, report });
+  });
+});
+
+describe("emergency pass", () => {
+  it("is shown only after it was requested, and a new report keeps it", () => {
+    expect(hasEmergencyPass(EMPTY_STATE)).toBe(false);
+    const requested = withEmergencyRequest(EMPTY_STATE, TODAY);
+    expect(hasEmergencyPass(requested)).toBe(true);
+    expect(hasEmergencyPass(withReport(report, requested))).toBe(true);
   });
 });
 

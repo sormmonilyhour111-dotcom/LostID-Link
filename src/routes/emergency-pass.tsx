@@ -1,5 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, User } from "lucide-react";
+import { createFileRoute, Link, Navigate, useHydrated } from "@tanstack/react-router";
+import { ArrowLeft, CircleCheck, User } from "lucide-react";
+
+import { hasEmergencyPass } from "@/lib/lostid-logic";
+import { useLostIdState } from "@/lib/lostid-store";
 
 import { pageHead } from "@/lib/seo";
 
@@ -9,6 +12,13 @@ export const Route = createFileRoute("/emergency-pass")({
 });
 
 function EmergencyPassPage() {
+  const state = useLostIdState();
+  const hydrated = useHydrated();
+
+  // The pass comes after its request; the saved request is only known in the browser.
+  if (!hydrated) return null;
+  if (!hasEmergencyPass(state)) return <Navigate to="/emergency-request" replace />;
+
   return (
     <div className="mx-auto w-full max-w-md px-5 pt-5">
       <Link
@@ -19,6 +29,19 @@ function EmergencyPassPage() {
         ត្រឡប់ទៅទំព័រដើម
       </Link>
       <h1 className="mt-5 text-xl font-bold">ប័ណ្ណបណ្តោះអាសន្ន</h1>
+
+      <div
+        role="status"
+        className="mt-4 flex items-start gap-3 rounded-2xl border border-teal bg-teal/15 p-4 text-teal-foreground"
+      >
+        <CircleCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
+        <div>
+          <p className="text-sm font-bold">សំណើប័ណ្ណបណ្តោះអាសន្នត្រូវបានអនុម័ត</p>
+          <p className="mt-1 text-sm">
+            សំណើរបស់អ្នកត្រូវបានអនុម័តហើយ។ អ្នកអាចប្រើប័ណ្ណបណ្តោះអាសន្នខាងក្រោមបាន។
+          </p>
+        </div>
+      </div>
 
       <div className="mt-5 rounded-2xl border border-border bg-card p-3 shadow-card">
         <article className="overflow-hidden rounded-xl">

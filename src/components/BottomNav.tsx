@@ -8,9 +8,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label="ម៉ឺនុយមេ"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40"
     >
-      <div className="mx-auto flex w-full max-w-2xl">
+      <div className="mx-auto flex w-full max-w-md border-t border-border bg-background pb-[env(safe-area-inset-bottom)]">
         <Link to="/" activeOptions={{ exact: true }} className={tabClass}>
           <Home className="size-5" aria-hidden />
           ទំព័រដើម

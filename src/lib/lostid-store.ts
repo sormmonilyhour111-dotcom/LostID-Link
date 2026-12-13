@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
   EMPTY_STATE,
   advanceStage,
+  withEmergencyRequest,
   withReport,
   withRequest,
   type AppState,
@@ -29,6 +30,8 @@ const stateSchema = z.object({
   requestSubmittedAt: z.string().nullable(),
   stage: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   pickupCode: z.string().nullable(),
+  // Absent in data saved before the emergency request step existed.
+  emergencyRequestedAt: z.string().nullable().default(null),
 });
 
 let cache: AppState | undefined;
@@ -93,10 +96,13 @@ function makePickupCode(): string {
 /** Call from event handlers only. */
 export const lostIdStore = {
   submitReport(report: Report) {
-    write(withReport(report));
+    write(withReport(report, getSnapshot()));
   },
   submitRequest() {
     write(withRequest(getSnapshot(), new Date().toISOString()));
+  },
+  requestEmergencyPass() {
+    write(withEmergencyRequest(getSnapshot(), new Date().toISOString()));
   },
   advance() {
     write(advanceStage(getSnapshot(), makePickupCode));
