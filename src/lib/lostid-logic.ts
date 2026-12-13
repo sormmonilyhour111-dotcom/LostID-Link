@@ -15,7 +15,9 @@ export type Report = {
   submittedAt: string;
 };
 
-export type TrackingStage = 1 | 2 | 3;
+/** 1 searching, 2 verify in person, 3 emergency pass approved, 4 new ID ready for pickup. */
+export type TrackingStage = 1 | 2 | 3 | 4;
+export const LAST_STAGE: TrackingStage = 4;
 
 export type AppState = {
   report: Report | null;
@@ -108,11 +110,18 @@ export function withRequest(state: AppState, now: string): AppState {
 
 /** Tracking moves past the search stage only once a new ID was requested. */
 export function canAdvance(state: AppState): boolean {
-  return state.requestSubmittedAt !== null && state.stage < 3;
+  return state.requestSubmittedAt !== null && state.stage < LAST_STAGE;
 }
 
-export function advanceStage(state: AppState, makeCode: () => string): AppState {
+/**
+ * Reaching stage 3 approves the emergency pass, so it can be opened and used;
+ * reaching stage 4 issues the pickup code.
+ */
+export function advanceStage(state: AppState, makeCode: () => string, now: string): AppState {
   if (!canAdvance(state)) return state;
   if (state.stage === 1) return { ...state, stage: 2 };
-  return { ...state, stage: 3, pickupCode: state.pickupCode ?? makeCode() };
+  if (state.stage === 2) {
+    return { ...state, stage: 3, emergencyRequestedAt: state.emergencyRequestedAt ?? now };
+  }
+  return { ...state, stage: 4, pickupCode: state.pickupCode ?? makeCode() };
 }

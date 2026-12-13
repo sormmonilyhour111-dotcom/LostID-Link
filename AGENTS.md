@@ -38,3 +38,4 @@ use the editor.
 - All interface copy is Khmer; colours come from the tokens in `src/styles.css` (`primary` navy, `teal`, `bg-hero`). Why: matches the reference site.
 - The phone-width column is set once in `src/routes/__root.tsx` and `BottomNav`; pages add no wider breakpoints. Why: the owner wants a phone-only app.
 - The emergency pass (`/emergency-pass`) is reached through `/emergency-request`; the pass page redirects there until the on-device request exists. Why: the pass must be requested first.
+- Tracking shows one message card per stage reached, oldest first, in `src/routes/tracking.tsx`; a new stage is a new card plus a step in `advanceStage`. Why: the owner wants the stacked-message format.

@@ -60,19 +60,25 @@ describe("request and tracking", () => {
     expect(requested.report?.fullName).toBe("សុខ ចាន់ធា");
   });
 
-  it("advances search → in-person check → ready, with a pickup code at the end", () => {
-    const code = () => "LID-123456";
+  it("advances search → in-person check → emergency pass approved → ready for pickup", () => {
+    const code = () => "LID-2026-00123";
     const searching = withReport(report);
-    expect(advanceStage(searching, code).stage).toBe(1);
+    expect(advanceStage(searching, code, TODAY).stage).toBe(1);
 
-    const approved = advanceStage(withRequest(searching, TODAY), code);
+    const approved = advanceStage(withRequest(searching, TODAY), code, TODAY);
     expect(approved.stage).toBe(2);
-    expect(approved.pickupCode).toBeNull();
+    expect(hasEmergencyPass(approved)).toBe(false);
 
-    const ready = advanceStage(approved, code);
-    expect(ready.stage).toBe(3);
-    expect(ready.pickupCode).toBe("LID-123456");
-    expect(advanceStage(ready, () => "other")).toBe(ready);
+    // The emergency pass message comes before the pickup message and makes the pass usable.
+    const pass = advanceStage(approved, code, TODAY);
+    expect(pass.stage).toBe(3);
+    expect(hasEmergencyPass(pass)).toBe(true);
+    expect(pass.pickupCode).toBeNull();
+
+    const ready = advanceStage(pass, code, TODAY);
+    expect(ready.stage).toBe(4);
+    expect(ready.pickupCode).toBe("LID-2026-00123");
+    expect(advanceStage(ready, () => "other", TODAY)).toBe(ready);
   });
 
   it("starts tracking over when a new report is submitted", () => {

@@ -28,7 +28,7 @@ const stateSchema = z.object({
     })
     .nullable(),
   requestSubmittedAt: z.string().nullable(),
-  stage: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  stage: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   pickupCode: z.string().nullable(),
   // Absent in data saved before the emergency request step existed.
   emergencyRequestedAt: z.string().nullable().default(null),
@@ -42,7 +42,10 @@ function read(): AppState {
     const raw = window.localStorage.getItem(KEY);
     if (!raw) return EMPTY_STATE;
     const parsed = stateSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : EMPTY_STATE;
+    if (!parsed.success) return EMPTY_STATE;
+    // Data saved before the emergency pass stage existed: stage 3 was the pickup stage.
+    if (parsed.data.stage === 3 && parsed.data.pickupCode) return { ...parsed.data, stage: 4 };
+    return parsed.data;
   } catch {
     return EMPTY_STATE;
   }
@@ -90,7 +93,8 @@ function write(next: AppState) {
 function makePickupCode(): string {
   const values = new Uint32Array(1);
   window.crypto.getRandomValues(values);
-  return `LID-${String((values[0] ?? 0) % 1_000_000).padStart(6, "0")}`;
+  const serial = String((values[0] ?? 0) % 100_000).padStart(5, "0");
+  return `LID-${new Date().getFullYear()}-${serial}`;
 }
 
 /** Call from event handlers only. */
@@ -105,7 +109,7 @@ export const lostIdStore = {
     write(withEmergencyRequest(getSnapshot(), new Date().toISOString()));
   },
   advance() {
-    write(advanceStage(getSnapshot(), makePickupCode));
+    write(advanceStage(getSnapshot(), makePickupCode, new Date().toISOString()));
   },
 };
 
