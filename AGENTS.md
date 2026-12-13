@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The report, new-ID request and tracking stage are stored in the browser only, through `src/lib/lostid-store.ts`; never send them to the backend. Why: the owner asked for report data to stay on the device.
+- Flow rules (validation, stage changes) are pure functions in `src/lib/lostid-logic.ts`, tested in `src/test/lostid-logic.test.ts`; the store and routes only call them. Why: keeps the rules testable without a browser.
+- The contact form saves through the server function in `src/lib/contact.functions.ts` (table `contact_messages`) and then emails the project owner with `notifyOwner`. Why: messages must reach a person.
+- Every page's head comes from `pageHead()` in `src/lib/seo.ts`, giving titles of the form "LostID Link – <page>". Why: one title pattern.
+- All interface copy is Khmer; colours come from the tokens in `src/styles.css` (`primary` navy, `teal`, `bg-hero`). Why: matches the reference site.
